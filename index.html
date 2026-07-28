@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tactigo — Futbol Taktik Kart Oyunu</title>
+  <meta name="description" content="Tactigo - Balatro tarzı futbol temalı roguelike deck-builder kart oyunu prototipi">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ============ MAIN MENU ============ -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-bg"></div>
+    <div class="menu-container">
+      <div class="logo-glow"></div>
+      <h1 class="logo">TACTIGO</h1>
+      <p class="tagline">⚽ Futbol Taktik Kart Oyunu</p>
+      <div class="menu-buttons">
+        <button id="btn-new-run" class="btn btn-primary pulse-btn">🏆 Yeni Turnuva</button>
+        <button id="btn-how-to" class="btn btn-ghost">❓ Nasıl Oynanır</button>
+      </div>
+      <p class="version">Prototip v0.1 · Steam'de Yakında</p>
+    </div>
+  </div>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <div id="screen-game" class="screen">
+    <header class="game-header">
+      <div class="hdr-left">
+        <div class="round-badge" id="round-badge">Tur 1/8</div>
+        <div class="match-label" id="match-label">Grup Aşaması</div>
+        <div class="opponent-name" id="opponent-name">vs Küçük Takım FC</div>
+      </div>
+      <div class="hdr-center">
+        <div class="score-ring">
+          <span class="score-cur" id="score-cur">0</span>
+          <span class="score-sep">/</span>
+          <span class="score-tgt" id="score-tgt">300</span>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div class="res-box hands-box"><span class="res-icon">🃏</span><span class="res-label">El</span><span class="res-val" id="hands-val">4</span></div>
+        <div class="res-box disc-box"><span class="res-icon">🔄</span><span class="res-label">Eleme</span><span class="res-val" id="disc-val">3</span></div>
+        <div class="res-box coin-box"><span class="res-icon">🪙</span><span class="res-label">Coin</span><span class="res-val" id="coin-val">4</span></div>
+      </div>
+    </header>
+
+    <!-- Boss rule banner -->
+    <div class="boss-banner hidden" id="boss-banner"></div>
+
+    <!-- Manager strip -->
+    <div class="manager-strip" id="manager-strip"></div>
+
+    <!-- Tactic preview -->
+    <div class="tactic-bar">
+      <span class="tactic-name" id="tactic-name">Kart Seç</span>
+      <span class="tactic-detail" id="tactic-detail"></span>
+    </div>
+
+    <!-- Score popup overlay -->
+    <div class="score-popup hidden" id="score-popup">
+      <div class="sp-tactic" id="sp-tactic"></div>
+      <div class="sp-row"><span class="sp-label">Gol Gücü</span><span class="sp-chips" id="sp-chips">0</span></div>
+      <div class="sp-x">×</div>
+      <div class="sp-row"><span class="sp-label">Çarpan</span><span class="sp-mult" id="sp-mult">0</span></div>
+      <div class="sp-eq">=</div>
+      <div class="sp-total" id="sp-total">0</div>
+    </div>
+
+    <!-- Hand area -->
+    <div class="hand-wrapper">
+      <div class="hand-container" id="hand-container"></div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-bar">
+      <button id="btn-play" class="btn btn-play" disabled>⚽ Oyna<small id="play-sub">Kart seç</small></button>
+      <button id="btn-discard" class="btn btn-discard" disabled>🔄 Eleme<small id="disc-sub">Kart seç</small></button>
+      <div class="sort-group">
+        <button id="btn-sort-pos" class="btn btn-sort">Pozisyon</button>
+        <button id="btn-sort-ovr" class="btn btn-sort">Overall</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SHOP SCREEN ============ -->
+  <div id="screen-shop" class="screen">
+    <div class="shop-wrap">
+      <div class="shop-header">
+        <h2>⚽ Transfer Penceresi</h2>
+        <div class="shop-coins">🪙 <span id="shop-coin-val">0</span></div>
+      </div>
+      <div class="shop-body">
+        <section class="shop-section">
+          <h3>Futbolcular</h3>
+          <div class="shop-row" id="shop-players"></div>
+        </section>
+        <section class="shop-section">
+          <h3>Menajerler</h3>
+          <div class="shop-row" id="shop-managers"></div>
+        </section>
+      </div>
+      <div class="shop-footer">
+        <button id="btn-reroll" class="btn btn-ghost">🔄 Yenile · 5🪙</button>
+        <button id="btn-next-match" class="btn btn-primary">➡️ Sonraki Maç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RESULT SCREEN ============ -->
+  <div id="screen-result" class="screen">
+    <div class="result-box" id="result-box">
+      <h2 id="result-title">⚽</h2>
+      <div id="result-body"></div>
+      <button id="btn-result-continue" class="btn btn-primary">Devam</button>
+    </div>
+  </div>
+
+  <!-- ============ GAME OVER ============ -->
+  <div id="screen-gameover" class="screen">
+    <div class="result-box gameover-box">
+      <h2 id="go-title">Turnuva Bitti</h2>
+      <div id="go-body"></div>
+      <button id="btn-go-menu" class="btn btn-primary">Ana Menü</button>
+    </div>
+  </div>
+
+  <!-- ============ HOW TO PLAY MODAL ============ -->
+  <div id="modal-howto" class="modal">
+    <div class="modal-card">
+      <h2>Nasıl Oynanır?</h2>
+      <div class="howto-grid">
+        <div class="howto-item">
+          <span class="howto-icon">🃏</span>
+          <h4>Kart Seç</h4>
+          <p>Elindeki 8 karttan 1-5 tanesini seç ve oyna. Kartlar futbolcu pozisyonlarına göre gruplandırılır.</p>
+        </div>
+        <div class="howto-item">
+          <span class="howto-icon">⚽</span>
+          <h4>Taktik Oluştur</h4>
+          <p>Seçtiğin kartların pozisyon kombinasyonu bir taktik belirler. Tiki-Taka, Kontra Atak, 4-3-3 gibi taktikler farklı çarpanlar verir.</p>
+        </div>
+        <div class="howto-item">
+          <span class="howto-icon">🥅</span>
+          <h4>Gol At</h4>
+          <p>Kartların overall değerleri + taktik bonusu = Gol Gücü. Bu değer taktik çarpanıyla çarpılarak skor elde edilir.</p>
+        </div>
+        <div class="howto-item">
+          <span class="howto-icon">🏆</span>
+          <h4>Maçı Kazan</h4>
+          <p>Hedef skora ulaşarak maçı kazan. Her maçta sınırlı el hakkın var. Turnuvayı ilerlet ve kupayı kaldır!</p>
+        </div>
+        <div class="howto-item">
+          <span class="howto-icon">🔄</span>
+          <h4>Eleme</h4>
+          <p>Beğenmediğin kartları seçip "Eleme" ile at, yenilerini çek. Sınırlı eleme hakkın var!</p>
+        </div>
+        <div class="howto-item">
+          <span class="howto-icon">🧑‍💼</span>
+          <h4>Menajerler</h4>
+          <p>Menajer kartları pasif bonuslar sağlar. Transfer penceresinden satın al, her maçta otomatik etki eder.</p>
+        </div>
+      </div>
+      <h3 style="margin-top:1.5rem">Taktik Tablosu</h3>
+      <div class="tactic-table" id="tactic-table"></div>
+      <button id="btn-close-howto" class="btn btn-ghost" style="margin-top:1.5rem">Kapat</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
